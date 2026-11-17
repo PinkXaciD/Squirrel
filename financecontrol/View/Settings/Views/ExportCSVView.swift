@@ -111,8 +111,17 @@ struct ExportCSVView: View {
         }
         .disabled(presentExportSheet)
         .interactiveDismissDisabled(presentExportSheet)
-        .sheet(isPresented: $presentExportSheet, onDismiss: deleteTempFile) {
+        .sheet(isPresented: $presentExportSheet) {
+            if !ProcessInfo.processInfo.isiOSAppOnMac {
+                deleteTempFile()
+            }
+        } content: {
             CustomShareSheet(url: $shareURL)
+        }
+        .onDisappear {
+            if ProcessInfo.processInfo.isiOSAppOnMac {
+                deleteTempFile()
+            }
         }
         .accentColor(colorIdentifier(color: accentColor))
         .navigationTitle("Export to Spreadsheet")

@@ -111,12 +111,15 @@ struct PieChartView: View {
             Button {
                 NotificationCenter.default.post(.init(name: .PieChartScrollPrevious))
             } label: {
-                HStack {
+                HStack(spacing: 5) {
                     Image(systemName: "chevron.backward")
                     
                     dateText(adjustDate: -1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .padding(.vertical, 8)
+                .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .background {
                     RoundedRectangle(cornerRadius: Self.listCornerRadius)
@@ -130,12 +133,15 @@ struct PieChartView: View {
             Button {
                 NotificationCenter.default.post(.init(name: .PieChartScrollNext))
             } label: {
-                HStack {
+                HStack(spacing: 5) {
                     dateText(adjustDate: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     
                     Image(systemName: "chevron.forward")
                 }
                 .padding(.vertical, 8)
+                .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .background {
                     RoundedRectangle(cornerRadius: Self.listCornerRadius)

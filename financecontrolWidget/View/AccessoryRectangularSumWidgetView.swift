@@ -26,6 +26,7 @@ struct AccessoryRectangularSumWidgetView: View {
             VStack(alignment: .leading) {
                 Text("Today's expenses")
                     .privacySensitive(false)
+                    .minimumScaleFactor(0.7)
                 
                 Text(entry.expenses.formatted(.currency(code: entry.currency)))
                     .font(.system(size: 30, design: .rounded).bold())
@@ -43,6 +44,7 @@ struct AccessoryRectangularSumWidgetView: View {
         HStack {
             VStack(alignment: .leading) {
                 Text("Today's expenses")
+                    .minimumScaleFactor(0.7)
                 
                 Text(entry.expenses.formatted(.currency(code: entry.currency)))
                     .font(.system(size: 30, design: .rounded).bold())

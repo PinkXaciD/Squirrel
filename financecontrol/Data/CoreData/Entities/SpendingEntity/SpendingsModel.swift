@@ -258,7 +258,7 @@ extension CoreDataModel {
     ///   - newSpending: Object with values to be inserted into spending
     ///
     /// This method is thread-safe and works on main thread asynchronously
-    func editSpending(spending: SpendingEntity, newSpending: SpendingEntityLocal, exchangeRate: Double = 1, addToFetchQueue: Bool = false) {
+    func editSpending(spending: SpendingEntity, newSpending: SpendingEntityLocal, exchangeRate: Double = 1, addToFetchQueue: Bool = false, playHaptic: Bool = true) {
         context.perform { [weak self] in
             spending.amount = newSpending.amount
             spending.amountUSD = newSpending.amountUSD
@@ -298,7 +298,9 @@ extension CoreDataModel {
             
             self?.manager.save()
             
-            HapticManager.shared.notification(.success)
+            if playHaptic {
+                HapticManager.shared.notification(.success)
+            }
         }
     }
     
@@ -497,7 +499,7 @@ extension CoreDataModel {
                         
                         UserDefaults.standard.removeFromFetchQueue(safeSpending.wrappedId)
                         
-                        self.editSpending(spending: spending, newSpending: localSpending, exchangeRate: rate)
+                        self.editSpending(spending: spending, newSpending: localSpending, exchangeRate: rate, playHaptic: false)
                         
                         #if DEBUG
                         await MainActor.run {

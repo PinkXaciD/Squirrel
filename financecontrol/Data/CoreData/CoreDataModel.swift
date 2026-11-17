@@ -221,22 +221,18 @@ extension CoreDataModel {
                 appendToResult(spending)
             }
             
-            if let tempURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-                var dateFormatter: DateFormatter {
-                    let dateFormatter = DateFormatter()
-                    dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm"
-                    dateFormatter.timeZone = .autoupdatingCurrent
-                    return dateFormatter
-                }
-                
-                let pathURL = tempURL.appendingPathComponent("\(Bundle.main.displayName ?? "Squirrel")_Export_\(dateFormatter.string(from: Date())).csv")
-                try result.write(to: pathURL, atomically: true, encoding: .utf8)
-                HapticManager.shared.notification(.success)
-                return pathURL
+            var dateFormatter: DateFormatter {
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm"
+                dateFormatter.timeZone = .autoupdatingCurrent
+                return dateFormatter
             }
             
-            HapticManager.shared.notification(.error)
-            return nil
+            let tempURL = FileManager.default.temporaryDirectory
+            let pathURL = tempURL.appendingPathComponent("\(Bundle.main.displayName ?? "Squirrel")_Export_\(dateFormatter.string(from: Date())).csv")
+            try result.write(to: pathURL, atomically: true, encoding: .utf8)
+            HapticManager.shared.notification(.success)
+            return pathURL
         }
     }
     
@@ -260,10 +256,9 @@ extension CoreDataModel {
                 if let jsonString = String(
                     data: data,
                     encoding: .utf8
-                ), let tempURL = FileManager.default.urls(
-                    for: .documentDirectory,
-                    in: .userDomainMask
-                ).first {
+                ) {
+                    let tempURL = FileManager.default.temporaryDirectory
+                    
                     var dateFormatter: DateFormatter {
                         let dateFormatter = DateFormatter()
                         dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm"

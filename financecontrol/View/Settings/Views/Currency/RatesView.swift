@@ -74,8 +74,8 @@ struct CurrencyConvertView: View {
     @EnvironmentObject private var rvm: RatesViewModel
     
 //    @AppStorage("FirstCurrencyConverterWheelValue") private var firstWheelCurrency: String = UserDefaults.defaultCurrency()
-    @State private var firstWheelCurrency: String = UserDefaults.defaultCurrency()
-    @State private var firstPickerCurrency: String = UserDefaults.defaultCurrency()
+    @State private var firstWheelCurrency: String = UserDefaults.standard.string(forKey: UDKey.defaultSelectedCurrency.rawValue) ?? "USD"
+    @State private var firstPickerCurrency: String = UserDefaults.standard.string(forKey: UDKey.defaultSelectedCurrency.rawValue) ?? "USD"
     @State private var firstTabSelection: Int = 0
     
     private var firstCurrency: String {
@@ -87,8 +87,8 @@ struct CurrencyConvertView: View {
     }
     
 //    @AppStorage("SecondCurrencyConverterWheelValue") private var secondWheelCurrency: String = UserDefaults.standard.string(forKey: UDKey.defaultSelectedCurrency.rawValue) ?? "USD"
-    @State private var secondWheelCurrency: String = UserDefaults.standard.string(forKey: UDKey.defaultSelectedCurrency.rawValue) ?? "USD"
-    @State private var secondPickerCurrency: String = UserDefaults.standard.string(forKey: UDKey.defaultSelectedCurrency.rawValue) ?? "USD"
+    @State private var secondWheelCurrency: String = UserDefaults.defaultCurrency()
+    @State private var secondPickerCurrency: String = UserDefaults.defaultCurrency()
     @State private var secondTabSelection: Int = 0
     
     private var secondCurrency: String {
