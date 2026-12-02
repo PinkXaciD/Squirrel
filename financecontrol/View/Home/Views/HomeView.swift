@@ -108,19 +108,18 @@ struct HomeView: View {
                     
                     Text("Add Expense")
                     
-                    if #available(iOS 16.4, *) {
-                        if UITextInputContext.current().isHardwareKeyboardInputExpected || ProcessInfo.processInfo.isiOSAppOnMac {
-                            Spacer()
-                            
-                            Text("\(Image(systemName: "shift")) N")
-//                                .font(.footnote)
-                                .foregroundStyle(Color.secondary)
-                        }
-                    }
+//                    if #available(iOS 16.4, *) {
+//                        if UITextInputContext.current().isHardwareKeyboardInputExpected || ProcessInfo.processInfo.isiOSAppOnMac {
+//                            Spacer()
+//                            
+//                            Text("\(Image(systemName: "shift")) N")
+//                                .foregroundStyle(Color.secondary)
+//                        }
+//                    }
                 }
             }
             .padding()
-            .keyboardShortcut("n", modifiers: .shift)
+//            .keyboardShortcut("n", modifiers: .shift) /// Keyboard shortcuts are not yet implemented
         } footer: {
             if ratesAreFetching {
                 ratesFetchStatus

@@ -35,6 +35,8 @@ struct StatsRow: View {
     
     let data: StatsRowData
     
+    let viewWidth: CGFloat
+    
     private var isDragging: Bool {
         rowDragging != nil && rowDragging == data.id
     }
@@ -47,27 +49,22 @@ struct StatsRow: View {
         return 70
     }()
     
-    private var windowSize: CGSize {
-        let currentScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let windowBounds = currentScene?.windows.first(where: { $0.isKeyWindow })?.bounds
-        return windowBounds?.size ?? .init(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.height)
-    }
-    
     private var leadingTreshhold: CGFloat {
-        windowSize.width * 0.5 - 10
+        viewWidth * 0.5 - 10
     }
     
     private var trailingTreshhold: CGFloat {
-        (horizontalSizeClass == .compact ? windowSize.width : windowSize.width * (2/3)) * -(2/3) + 10
+        (horizontalSizeClass == .compact ? viewWidth : viewWidth * (2/3)) * -(2/3) + 10
     }
     
     #if DEBUG
     let logger = Logger(subsystem: Vars.appIdentifier, category: #fileID)
     #endif
     
-    init(state: GestureState<UUID?>, data: StatsRowData) {
+    init(state: GestureState<UUID?>, data: StatsRowData, viewWidth: CGFloat) {
         self._rowDragging = state
         self.data = data
+        self.viewWidth = viewWidth
     }
     
     private var listPadding: CGFloat {
@@ -86,9 +83,7 @@ struct StatsRow: View {
         return 0
     }
     
-    private var animation: Animation {
-        .snappy
-    }
+    private let animation: Animation = .snappy
     
     var body: some View {
         button
@@ -121,97 +116,18 @@ struct StatsRow: View {
         .background(alignment: .trailing) {
             if isDragging || vm.showTrailingButtons == data.id, vm.hOffset < 0 {
                 if #available(iOS 26.0, *) {
-                    HStack(spacing: 0) {
-                        var deleteButtonWidth: CGFloat {
-                            if vm.triggerTrailingAction == self.data.id {
-                                let valueAfter = self.vm.hOffset + 170
-                                return abs(-170 + valueAfter * 0.2)
-                            }
-                            
-                            if vm.hOffset < -160 {
-                                return abs(vm.hOffset + 90)
-                            }
-                            
-                            return 70
-                        }
-                        
-                        var returnButtonScale: CGFloat {
-                            min(abs(vm.hOffset + 80) / 80, 1) * 2 - 1
-                        }
-                        
-                        var deleteButtonScale: CGFloat {
-                            min(abs(min(vm.hOffset + 10, 0)) / 80, 1) * 2 - 1
-                        }
-                        
-                        var returnButtonOpacity: CGFloat {
-                            deleteButtonWidth == 70 ? 1 : 0.7
-                        }
-                        
-                        if (vm.hOffset < -80) {
-                            returnButton
-                                .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: false))
-                                .scaleEffect(x: returnButtonScale, y: returnButtonScale)
-                                .opacity(returnButtonScale)
-                                .animation(.bouncy, value: returnButtonScale)
-                                .frame(maxWidth: 70)
-                                .opacity(returnButtonOpacity)
-                                .animation(.default, value: returnButtonOpacity)
-                                .padding(.horizontal, 5)
-                        }
-                        
-                        deleteButton
-                            .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: vm.triggerTrailingAction == self.data.id))
-                            .scaleEffect(x: deleteButtonScale, y: deleteButtonScale)
-                            .opacity(deleteButtonScale)
-                            .animation(.bouncy, value: deleteButtonScale)
-                            .frame(maxWidth: deleteButtonWidth)
-                            .padding(.horizontal, 5)
-                    }
+                    newTrailingSwipeAction
                 } else {
-                    HStack(spacing: 0) {
-                        if vm.triggerTrailingAction != self.data.id {
-                            returnButton
-                                .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: true))
-                                .transition(.move(edge: .leading))
-                        }
-                        
-                        deleteButton
-                            .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: true))
-                    }
-                    .frame(width: abs(offset))
-                    .transition(.move(edge: .trailing))
-                    .clipped()
+                    trailingSwipeAction
                 }
             }
         }
         .background(alignment: .leading) {
             if isDragging || vm.showLeadingButtons == data.id, vm.hOffset > 0 {
                 if #available(iOS 26.0, *) {
-                    var editButtonWidth: CGFloat {
-                        if vm.triggerLeadingAction == self.data.id {
-                            let valueAfter = self.vm.hOffset - leadingTreshhold
-                            return abs(leadingTreshhold + valueAfter * 0.2)
-                        }
-                        
-                        return max(buttonWidth, abs(vm.hOffset))
-                    }
-                    
-                    var editButtonScale: CGFloat {
-                        min(abs(max(vm.hOffset, 0)) / 80, 1) * 2 - 1
-                    }
-                    
-                    editButton
-                        .padding(.horizontal, 10)
-                        .frame(width: editButtonWidth)
-                        .scaleEffect(x: editButtonScale, y: editButtonScale)
-                        .opacity(editButtonScale)
-                        .buttonStyle(SingleSwipeButtonStyle(alignment: .leading, isActive: false))
-                        .animation(.bouncy, value: editButtonScale)
+                    newLeadingSwipeAction
                 } else {
-                    editButton
-                        .frame(width: abs(offset), alignment: .trailing)
-                        .transition(.move(edge: .leading))
-                        .buttonStyle(SingleSwipeButtonStyle(alignment: .leading, isActive: vm.triggerLeadingAction == self.data.id))
+                    leadingSwipeAction
                 }
             }
         }
@@ -278,6 +194,105 @@ struct StatsRow: View {
                 .foregroundColor(data.amount != 0 ? .primary : .secondary)
             }
         }
+    }
+    
+    @available(iOS 26.0, *)
+    private var newTrailingSwipeAction: some View {
+        HStack(spacing: 0) {
+            var deleteButtonWidth: CGFloat {
+                if vm.triggerTrailingAction == self.data.id {
+                    let valueAfter = self.vm.hOffset - trailingTreshhold
+                    return abs(trailingTreshhold + valueAfter * 0.2) - buttonWidth + 20
+                }
+                
+                if vm.hOffset < -160 {
+                    return abs(vm.hOffset + 90)
+                }
+                
+                return 70
+            }
+            
+            var returnButtonScale: CGFloat {
+                min(abs(vm.hOffset + 80) / 80, 1) * 2 - 1
+            }
+            
+            var deleteButtonScale: CGFloat {
+                min(abs(min(vm.hOffset + 10, 0)) / 80, 1) * 2 - 1
+            }
+            
+            var returnButtonOpacity: CGFloat {
+                deleteButtonWidth == 70 ? 1 : 0.7
+            }
+            
+            if (vm.hOffset < -80) {
+                returnButton
+                    .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: false))
+                    .scaleEffect(x: returnButtonScale, y: returnButtonScale)
+                    .opacity(returnButtonScale)
+                    .animation(.bouncy, value: returnButtonScale)
+                    .frame(maxWidth: 70)
+                    .opacity(returnButtonOpacity)
+                    .animation(.default, value: returnButtonOpacity)
+                    .padding(.horizontal, 5)
+            }
+            
+            deleteButton
+                .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: vm.triggerTrailingAction == self.data.id))
+                .scaleEffect(x: deleteButtonScale, y: deleteButtonScale)
+                .opacity(deleteButtonScale)
+                .animation(.bouncy, value: deleteButtonScale)
+                .frame(maxWidth: deleteButtonWidth)
+                .padding(.horizontal, 5)
+        }
+    }
+    
+    @available(iOS, introduced: 15.0, deprecated: 26.0, message: "Use newTrailingSwipeAction instead")
+    private var trailingSwipeAction: some View {
+        HStack(spacing: 0) {
+            if vm.triggerTrailingAction != self.data.id {
+                returnButton
+                    .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: true))
+                    .transition(.move(edge: .leading))
+            }
+            
+            deleteButton
+                .buttonStyle(SwipeButtonStyle(alignment: .trailing, isTriggered: true))
+        }
+        .frame(width: abs(offset))
+        .transition(.move(edge: .trailing))
+        .clipped()
+    }
+    
+    @available(iOS 26.0, *)
+    private var newLeadingSwipeAction: some View {
+        var editButtonWidth: CGFloat {
+            if vm.triggerLeadingAction == self.data.id {
+                let valueAfter = self.vm.hOffset - leadingTreshhold
+                return abs(leadingTreshhold + valueAfter * 0.2)
+            }
+            
+            return max(buttonWidth, abs(vm.hOffset))
+        }
+        
+        var editButtonScale: CGFloat {
+            min(abs(max(vm.hOffset, 0)) / 80, 1) * 2 - 1
+        }
+        
+        return editButton
+            .padding(.horizontal, 10)
+            .frame(width: editButtonWidth)
+            .scaleEffect(x: editButtonScale, y: editButtonScale)
+            .opacity(editButtonScale)
+            .buttonStyle(SingleSwipeButtonStyle(alignment: .leading, isActive: false))
+            .animation(.bouncy, value: editButtonScale)
+    }
+    
+    @available(iOS, introduced: 15.0, deprecated: 26.0, message: "Use newLeadingSwipeAction instead")
+    private var leadingSwipeAction: some View {
+        editButton
+            .frame(width: abs(offset), alignment: .trailing)
+            .transition(.move(edge: .leading))
+            .buttonStyle(SingleSwipeButtonStyle(alignment: .leading, isActive: vm.triggerLeadingAction == self.data.id))
     }
     
     private var editButton: some View {
@@ -484,8 +499,8 @@ struct StatsRow: View {
         }
         
         if let triggerTrailingAction = vm.triggerTrailingAction, triggerTrailingAction == self.data.id {
-            let valueAfter = self.vm.hOffset + 250
-            result = -250 + valueAfter * 0.2 - 30
+            let valueAfter = self.vm.hOffset - trailingTreshhold
+            result = trailingTreshhold + valueAfter * 0.2 - 30
         }
         
         guard isDragging || vm.showLeadingButtons == self.data.id || vm.showTrailingButtons == self.data.id else {

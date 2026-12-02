@@ -168,7 +168,11 @@ final class AddSpendingViewModel: ViewModel {
     }
     
     func done() {
-        guard let catID = self.selectedCategory?.id else { return }
+        guard let catID = self.selectedCategory?.id else {
+            CustomAlertManager.shared.addAlert(.init(type: .error, title: "Failed to Add Expense", description: "Category is missing or deleted", systemImage: "exclamationmark.circle"))
+            self.dismissAction()
+            return
+        }
         
         Task { [weak self, catID] in
             guard let self else { return }

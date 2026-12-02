@@ -28,6 +28,8 @@ struct OnboardingCategoriesView: View {
     @State
     private var presentImportSheet: Bool = false
     
+    let sideSpacerWidth: CGFloat
+    
     private var topPadding: CGFloat {
         if #available(iOS 26.0, *) {
             return 50
@@ -76,45 +78,51 @@ struct OnboardingCategoriesView: View {
     
     var body: some View {
         GeometryReader { geometry in
-            NavigationView {
-                VStack(spacing: 0) {
-                    header
-                        .padding(.horizontal)
-                        .padding(.top)
-                        .padding(.top, topPadding)
-                        .padding(.bottom, 10)
-                    
-                    List {
-                        addSection
+            HStack(spacing: 0) {
+                NavigationView {
+                    VStack(spacing: 0) {
+                        header
+                            .padding(.horizontal)
+                            .padding(.top)
+                            .padding(.top, topPadding)
+                            .padding(.bottom, 10)
                         
-                        categoriesSection
-                        
-//                        Button("Add Template Data") {
-//                            cdm.addTemplateData()
-//                        }
+                        List {
+                            addSection
+                            
+                            categoriesSection
+                            
+    //                        Button("Add Template Data") {
+    //                            cdm.addTemplateData()
+    //                        }
+                        }
+                        .frame(width: geometry.size.width - sideSpacerWidth)
+                        .fileImporter(isPresented: $presentImportSheet, allowedContentTypes: [.json]) { result in
+                            importJSON(result)
+                        }
+                        .navigationBarHidden(true)
+                        .overlay(alignment: .top) {
+                            LinearGradient(
+                                colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .frame(width: geometry.size.width - 20, height: 20)
+                        }
+                        .safeAreaInset(edge: .bottom) {
+                            EmptyView()
+                                .frame(height: 60)
+                        }
                     }
-                    .fileImporter(isPresented: $presentImportSheet, allowedContentTypes: [.json]) { result in
-                        importJSON(result)
-                    }
-                    .navigationBarHidden(true)
-                    .overlay(alignment: .top) {
-                        LinearGradient(
-                            colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .frame(width: geometry.size.width - 20, height: 20)
-                    }
-                    .safeAreaInset(edge: .bottom) {
-                        EmptyView()
-                            .frame(height: 60)
+                    .background {
+                        Color(uiColor: .systemGroupedBackground)
+                            .ignoresSafeArea()
                     }
                 }
-                .background {
-                    Color(uiColor: .systemGroupedBackground)
-                }
+                .tint(.orange)
+                
+                Spacer()
             }
-            .tint(.orange)
         }
     }
     

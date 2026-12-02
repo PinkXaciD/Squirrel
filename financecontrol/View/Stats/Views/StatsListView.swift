@@ -19,6 +19,8 @@ struct StatsListView: View {
     @GestureState
     private var draggingRow: UUID? = nil
     
+    let viewWidth: CGFloat
+    
     private var headerFont: Font {
         if #available(iOS 26.0, *) {
             return .body.bold()
@@ -48,7 +50,7 @@ struct StatsListView: View {
                 
                 VStack(spacing: 0) {
                     ForEach(section.value) { spending in
-                        StatsRow(state: $draggingRow, data: spending)
+                        StatsRow(state: $draggingRow, data: spending, viewWidth: viewWidth)
                             .environmentObject(rowVM)
                         
                         if spending.id != section.value.last?.id {

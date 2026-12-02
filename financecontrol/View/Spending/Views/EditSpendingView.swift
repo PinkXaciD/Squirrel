@@ -90,6 +90,11 @@ struct EditSpendingView: View {
                     .opacity(0)
             }
         }
+        .onChange(of: entity.id) { newValue in
+            if newValue == nil {
+                dismiss()
+            }
+        }
         .addKeyboardToolbar(showToolbar: focusedField != nil && UIDevice.current.isIPhone) {
             clearFocus()
         }

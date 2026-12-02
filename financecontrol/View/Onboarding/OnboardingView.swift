@@ -2,14 +2,20 @@
 //  OnboardingView.swift
 //  Squirrel
 //
-//  Created by PinkXaciD on R 6/03/13.
+//  Created by PinkXaciD on 2024/03/13.
 //
 
 import SwiftUI
 
 struct OnboardingView: View {
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var cdm: CoreDataModel
+    @Environment(\.dismiss)
+    private var dismiss
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+    
+    @EnvironmentObject
+    private var cdm: CoreDataModel
+    
     @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "name", ascending: true)], predicate: NSPredicate(format: "isShadowed = false"))
     private var categories: FetchedResults<CategoryEntity>
     
@@ -34,31 +40,38 @@ struct OnboardingView: View {
     }
     
     var body: some View {
-        Group {
-            switch screen {
-            case 0:
-                screen0
-                    .transition(transition)
-                    .animation(.smooth, value: screen)
-            case 1:
-                screen1
-                    .transition(transition)
-                    .animation(.smooth, value: screen)
-            case 2:
-                screen2
-                    .transition(transition)
-                    .animation(.smooth, value: screen)
-            case 3:
-                screen3
-                    .transition(transition)
-                    .animation(.smooth, value: screen)
-            case 4:
-                screen4
-                    .transition(transition)
-                    .animation(.smooth, value: screen)
-            default:
-                EmptyView()
+        GeometryReader { geometry in
+            HStack(spacing: 0) {
+                let sideSpacerWidth = (layoutDirection == .leftToRight ? geometry.safeAreaInsets.trailing : geometry.safeAreaInsets.leading)
+                
+                switch screen {
+                case 0:
+                    OnboardingWelcomeView(sideSpacerWidth: sideSpacerWidth)
+                        .transition(transition)
+                        .animation(.smooth, value: screen)
+                case 1:
+                    OnboardingCurrencyView(showOverlay: $showOverlay, selectedCurrency: $selectedCurrency, sideSpacerWidth: sideSpacerWidth)
+                        .transition(transition)
+                        .animation(.smooth, value: screen)
+                case 2:
+                    OnboardingCategoriesView(showOverlay: $showOverlay, screen: $screen, sideSpacerWidth: sideSpacerWidth)
+                        .environmentObject(cdm)
+                        .transition(transition)
+                        .animation(.smooth, value: screen)
+                case 3:
+                    OnboardingCloudSyncView(sideSpacerWidth: sideSpacerWidth)
+                        .tint(.orange)
+                        .transition(transition)
+                        .animation(.smooth, value: screen)
+                case 4:
+                    OnboardingGesturesTemplateView(sideSpacerWidth: sideSpacerWidth)
+                        .transition(transition)
+                        .animation(.smooth, value: screen)
+                default:
+                    EmptyView()
+                }
             }
+            .ignoresSafeArea(.container)
         }
         .overlay(alignment:.topLeading) {
             if screen > 1, showOverlay {
@@ -76,6 +89,7 @@ struct OnboardingView: View {
                         .frame(maxHeight: 80)
                         .transition(.move(edge: .bottom))
                         .zIndex(0)
+                        .ignoresSafeArea(.container)
                     
                     continueButton
                         .padding(.horizontal, 30)
@@ -87,7 +101,11 @@ struct OnboardingView: View {
             .animation(.smooth, value: showOverlay)
             .ignoresSafeArea(.keyboard)
         }
-        .ignoresSafeArea(.container)
+        .ignoresSafeArea(.container, edges: .vertical)
+        .background {
+            Color(uiColor: .systemGroupedBackground)
+                .ignoresSafeArea()
+        }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                 showOverlay = true
@@ -223,28 +241,6 @@ struct OnboardingView: View {
                 screen -= 1
             }
         }
-    }
-    
-    private var screen0: some View {
-        OnboardingWelcomeView()
-    }
-    
-    private var screen1: some View {
-        OnboardingCurrencyView(showOverlay: $showOverlay, selectedCurrency: $selectedCurrency)
-    }
-    
-    private var screen2: some View {
-        OnboardingCategoriesView(showOverlay: $showOverlay, screen: $screen)
-            .environmentObject(cdm)
-    }
-    
-    private var screen3: some View {
-        OnboardingCloudSyncView()
-            .tint(.orange)
-    }
-    
-    private var screen4: some View {
-        OnboardingGesturesTemplateView()
     }
 }
 

@@ -2,19 +2,30 @@
 //  OnboardingWelcomeView.swift
 //  Squirrel
 //
-//  Created by PinkXaciD on R 6/03/13.
+//  Created by PinkXaciD on 2024/03/13.
 //
 
 import SwiftUI
 
 struct OnboardingWelcomeView: View {
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+    
     @State private var showIcon: Bool = false
     @State private var showUpperText: Bool = false
     @State private var showBottomText: Bool = false
     @State private var rotateIcon: Bool = false
     
+    let sideSpacerWidth: CGFloat
+    
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
+            if layoutDirection == .rightToLeft {
+                Rectangle()
+                    .fill(Color(uiColor: .systemGroupedBackground))
+                    .frame(width: sideSpacerWidth)
+            }
+            
             VStack(alignment: .leading, spacing: 0) {
                 if showIcon {
                     Image(.onboarding)
@@ -55,6 +66,12 @@ struct OnboardingWelcomeView: View {
             .padding(.bottom, 70)
             
             Spacer()
+            
+            if layoutDirection == .leftToRight {
+                Rectangle()
+                    .fill(Color(uiColor: .systemGroupedBackground))
+                    .frame(width: sideSpacerWidth)
+            }
         }
         .frame(maxHeight: .infinity)
         .background {

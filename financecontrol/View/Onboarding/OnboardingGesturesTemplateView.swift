@@ -2,14 +2,19 @@
 //  OnboardingGesturesTemplateView.swift
 //  Squirrel
 //
-//  Created by PinkXaciD on R 6/03/13.
+//  Created by PinkXaciD on 2024/03/13.
 //
 
 import SwiftUI
 
 struct OnboardingGesturesTemplateView: View {
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+    
     @State private var categoryIsFavorite: Bool = false
     @State private var spendingDeleted: Bool = false
+    
+    let sideSpacerWidth: CGFloat
     
     private var topPadding: CGFloat {
         if #available(iOS 26.0, *) {
@@ -21,33 +26,49 @@ struct OnboardingGesturesTemplateView: View {
     
     var body: some View {
         GeometryReader { geometry in
-            VStack(spacing: 0) {
-                header
-                    .padding(.horizontal)
-                    .padding(.top)
-                    .padding(.top, topPadding)
+            HStack(spacing: 0) {
+                if layoutDirection == .rightToLeft {
+                    Rectangle()
+                        .fill(Color(uiColor: .systemGroupedBackground))
+                        .frame(maxHeight: .infinity)
+                        .frame(width: sideSpacerWidth)
+                }
                 
-                List {
-                    categorySection
-                        .normalizePadding()
-                        .padding(.vertical, 1)
+                VStack(spacing: 0) {
+                    header
+                        .padding(.horizontal)
+                        .padding(.top)
+                        .padding(.top, topPadding)
                     
-                    if !spendingDeleted {
-                        spendingSection
+                    List {
+                        categorySection
                             .normalizePadding()
                             .padding(.vertical, 1)
+                        
+                        if !spendingDeleted {
+                            spendingSection
+                                .normalizePadding()
+                                .padding(.vertical, 1)
+                        }
+                    }
+                    .overlay(alignment: .top) {
+                        LinearGradient(
+                            colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(width: geometry.size.width, height: 20)
                     }
                 }
-                .overlay(alignment: .top) {
-                    LinearGradient(
-                        colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(width: geometry.size.width, height: 20)
+                .background(Color(uiColor: .systemGroupedBackground), ignoresSafeAreaEdges: .all)
+                
+                if layoutDirection == .leftToRight {
+                    Rectangle()
+                        .fill(Color(uiColor: .systemGroupedBackground))
+                        .frame(maxHeight: .infinity)
+                        .frame(width: sideSpacerWidth)
                 }
             }
-            .background(Color(uiColor: .systemGroupedBackground), ignoresSafeAreaEdges: .all)
         }
     }
     

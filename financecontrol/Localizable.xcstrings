@@ -27,9 +27,6 @@
         }
       }
     },
-    "%@ N" : {
-
-    },
     "%@, version %@" : {
       "localizations" : {
         "en" : {
@@ -389,6 +386,9 @@
     "Blue" : {
 
     },
+    "Bug Fixes" : {
+
+    },
     "Build: %@" : {
 
     },
@@ -399,6 +399,9 @@
 
     },
     "Category" : {
+
+    },
+    "Category is missing or deleted" : {
 
     },
     "category-name-other" : {
@@ -616,6 +619,9 @@
     "Export with selected parameters" : {
 
     },
+    "Failed to Add Expense" : {
+
+    },
     "Failed to create URL from given components" : {
 
     },
@@ -747,7 +753,7 @@
     "Indigo" : {
 
     },
-    "iPad Support" : {
+    "iPad and iPhone Duo Support" : {
 
     },
     "It seems some system files are corrupted" : {
@@ -1056,6 +1062,9 @@
     "Skip" : {
 
     },
+    "Small bug fixes and minor improvements" : {
+
+    },
     "Social Networks" : {
 
     },
@@ -1080,7 +1089,7 @@
     "Squirrel does not send any data or identifiers from your device." : {
 
     },
-    "Squirrel is now available on iPad and Mac (as an iPad app)." : {
+    "Squirrel is now available on iPad, iPhone Duo and Mac (as an iPad app)." : {
 
     },
     "Sqwoorl" : {

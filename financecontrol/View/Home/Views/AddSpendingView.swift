@@ -208,6 +208,7 @@ struct AddSpendingView: View {
                 Text("Category")
                 
                 CategorySelector(selectedCategory: $vm.selectedCategory, categories: categories)
+                    .environmentObject(vm.cdm)
             }
             .disabled(showSuggestions && !minimizeSuggestions)
             
@@ -369,7 +370,7 @@ struct AddSpendingView: View {
                     Label("Done", systemImage: "checkmark")
                 }
             }
-            .disabled(!utils.checkAll(amount: vm.amount, place: vm.place, comment: vm.comment) || vm.selectedCategory == nil || isLoading)
+            .disabled(!utils.checkAll(amount: vm.amount, place: vm.place, comment: vm.comment) || vm.selectedCategory?.id == nil || isLoading)
             .labelStyle(toolbarLabelStyle)
             .keyboardShortcut(.return, modifiers: .command)
         }

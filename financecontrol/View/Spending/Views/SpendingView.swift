@@ -88,6 +88,11 @@ struct SpendingView: View {
                     .opacity(0)
             }
         }
+        .onChange(of: entity.id) { newValue in
+            if newValue == nil {
+                dismiss()
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
     }
     
@@ -99,6 +104,12 @@ struct SpendingView: View {
                 Text("Category")
                 
                 Spacer()
+                
+                if entity.category?.isShadowed == true {
+                    Image(systemName: "archivebox.fill")
+                        .foregroundColor(.secondary)
+                        .font(.caption)
+                }
                 
                 Text(safeEntity.categoryName)
                     .foregroundColor(.secondary)

@@ -199,6 +199,6 @@ struct StatsRowData: Identifiable {
             return
         }
         
-        self.showTimeZoneIcon = entityTimeZoneID != TimeZone.autoupdatingCurrent.identifier
+        self.showTimeZoneIcon = (TimeZone(identifier: entityTimeZoneID)?.secondsFromGMT() ?? 0) != TimeZone.autoupdatingCurrent.secondsFromGMT()
     }
 }

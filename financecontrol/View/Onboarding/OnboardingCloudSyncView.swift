@@ -8,8 +8,13 @@
 import SwiftUI
 
 struct OnboardingCloudSyncView: View {
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+    
     @EnvironmentObject
     private var kvsManager: CloudKitKVSManager
+    
+    let sideSpacerWidth: CGFloat
     
     private let showHeader: Bool
     
@@ -21,28 +26,45 @@ struct OnboardingCloudSyncView: View {
         return 40
     }
     
-    init(showHeader: Bool = true) {
+    init(showHeader: Bool = true, sideSpacerWidth: CGFloat) {
         self.showHeader = showHeader
+        self.sideSpacerWidth = sideSpacerWidth
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
-            if showHeader{
-                OnboardingHeaderView(header: "iCloud sync", description: "You can change this later in settings")
-                    .padding(.top, topPadding)
+        HStack(spacing: 0) {
+            if layoutDirection == .rightToLeft {
+                Rectangle()
+                    .fill(Color(uiColor: .systemGroupedBackground))
+                    .frame(maxHeight: .infinity)
+                    .frame(width: sideSpacerWidth)
             }
             
-            Spacer()
+            VStack(alignment: .leading) {
+                if showHeader{
+                    OnboardingHeaderView(header: "iCloud sync", description: "You can change this later in settings")
+                        .padding(.top, topPadding)
+                }
+                
+                Spacer()
+                
+                CloudSyncView()
+            }
+            .padding()
+            .padding(.bottom, 60)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                ZStack {
+                    Color(uiColor: .systemGroupedBackground)
+                        .ignoresSafeArea(.all)
+                }
+            }
             
-            CloudSyncView()
-        }
-        .padding()
-        .padding(.bottom, 60)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            ZStack {
-                Color(uiColor: .systemGroupedBackground)
-                    .ignoresSafeArea(.all)
+            if layoutDirection == .leftToRight {
+                Rectangle()
+                    .fill(Color(uiColor: .systemGroupedBackground))
+                    .frame(maxHeight: .infinity)
+                    .frame(width: sideSpacerWidth)
             }
         }
     }
@@ -109,7 +131,7 @@ struct CloudSyncView: View {
 
 #if DEBUG
 #Preview("Cloud") {
-    OnboardingCloudSyncView()
+    OnboardingCloudSyncView(sideSpacerWidth: 0)
 }
 
 #Preview("Main") {

@@ -13,6 +13,9 @@ struct PrivacyPolicyView: View {
     @Environment(\.openURL)
     private var openURL
     
+    @AppStorage(UDKey.color.rawValue)
+    private var tint: TintColor = .orange
+    
     @State
     private var showMore: Bool = false
     @State
@@ -87,7 +90,7 @@ struct PrivacyPolicyView: View {
                     }
                 }
                 .font(.footnote)
-                .foregroundColor(.accentColor)
+                .foregroundColor(tint.getColor())
             }
             
             

@@ -8,12 +8,20 @@
 import SwiftUI
 
 struct OnboardingCurrencyView: View {
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+    
     @Binding var showOverlay: Bool
     @Binding var selectedCurrency: String
+    
     @State private var search: String = ""
     @State private var showButton: Bool = false
+    
     @FocusState private var searchIsFocused: Bool
+    
     @Namespace var namespace
+    
+    let sideSpacerWidth: CGFloat
     
     private var topPadding: CGFloat {
         if #available(iOS 26.0, *) {
@@ -30,52 +38,68 @@ struct OnboardingCurrencyView: View {
     
     var body: some View {
         GeometryReader { geometry in
-            VStack(spacing: 0) {
-                header
-                    .padding(.horizontal)
-                    .padding(.top)
-                    .padding(.top, topPadding)
+            HStack(spacing: 0) {
+                if layoutDirection == .rightToLeft {
+                    Rectangle()
+                        .fill(Color(uiColor: .systemGroupedBackground))
+                        .frame(maxHeight: .infinity)
+                        .frame(width: sideSpacerWidth)
+                }
                 
-                List {
-                    if search.isEmpty {
-                        recommendedSection
-                    }
-                    
-                    currenciesSection
-                }
-                .overlay(alignment: .top) {
-                    LinearGradient(
-                        colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(width: geometry.size.width - 20, height: 20)
-                }
-                .safeAreaInset(edge: .bottom) {
-                    EmptyView()
-                        .frame(height: 100)
-                }
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .overlay(alignment: .bottom) {
-                if #available(iOS 26.0, *) {
-                    newSearchBar
-                        .padding(.bottom, searchIsFocused ? nil : 100)
+                VStack(spacing: 0) {
+                    header
                         .padding(.horizontal)
-                        .padding(.horizontal, searchIsFocused ? 0 : 10)
-                        .animation(.snappy, value: searchIsFocused)
+                        .padding(.top)
+                        .padding(.top, topPadding)
+                    
+                    List {
+                        if search.isEmpty {
+                            recommendedSection
+                        }
+                        
+                        currenciesSection
+                    }
+                    .overlay(alignment: .top) {
+                        LinearGradient(
+                            colors: [Color(uiColor: .systemGroupedBackground), Color(uiColor: .systemGroupedBackground).opacity(0)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(width: geometry.size.width - 20, height: 20)
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        EmptyView()
+                            .frame(height: 100)
+                    }
                 }
-            }
-            .onChange(of: search) { value in
-                if value.isEmpty {
-                    showButton = false
-                } else {
-                    showButton = true
+                .background(Color(uiColor: .systemGroupedBackground))
+                .overlay(alignment: .bottom) {
+                    if #available(iOS 26.0, *) {
+                        newSearchBar
+                            .padding(.bottom, searchIsFocused ? nil : 100)
+                            .padding(.horizontal)
+                            .padding(.horizontal, searchIsFocused ? 0 : 10)
+                            .animation(.snappy, value: searchIsFocused)
+                    }
                 }
-            }
-            .onChange(of: searchIsFocused) { value in
-                withAnimation {
-                    showOverlay = !value
+                .onChange(of: search) { value in
+                    if value.isEmpty {
+                        showButton = false
+                    } else {
+                        showButton = true
+                    }
+                }
+                .onChange(of: searchIsFocused) { value in
+                    withAnimation {
+                        showOverlay = !value
+                    }
+                }
+                
+                if layoutDirection == .leftToRight {
+                    Rectangle()
+                        .fill(Color(uiColor: .systemGroupedBackground))
+                        .frame(maxHeight: .infinity)
+                        .frame(width: sideSpacerWidth)
                 }
             }
         }

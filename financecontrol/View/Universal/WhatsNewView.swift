@@ -28,14 +28,14 @@ struct WhatsNewView: View {
     @State
     private var showReviewConfirmationDialog: Bool = false
     
-    let showSmallHeader: Bool = UIApplication.shared.keyWindow?.safeAreaInsets.bottom == 0 // Check if device has a home button
+    let showSmallHeader: Bool = UIApplication.shared.keyWindow?.safeAreaInsets.bottom == 0 || UIApplication.shared.keyWindow?.safeAreaInsets.right != 0 // Check if device has a home button
     
     var body: some View {
         NavigationView {
             VStack(alignment: .center) {
+                Spacer()
+                
                 if showSmallHeader || dynamicTypeSize > .xLarge {
-                    Spacer()
-                    
                     smallHeader
                 } else {
                     largeHeader
@@ -43,7 +43,13 @@ struct WhatsNewView: View {
                 
                 Spacer()
                 
-                getRow(imageName: "ipad", title: "iPad Support", subtitle: "Squirrel is now available on iPad and Mac (as an iPad app).")
+                if #available(iOS 18.0, *) {
+                    getRow(imageName: "ipad.landscape.and.iphone", title: "iPad and iPhone Duo Support", subtitle: "Squirrel is now available on iPad, iPhone Duo and Mac (as an iPad app).")
+                } else {
+                    getRow(imageName: "ipad", title: "iPad and iPhone Duo Support", subtitle: "Squirrel is now available on iPad, iPhone Duo and Mac (as an iPad app).")
+                }
+                
+                getRow(imageName: "gearshape.2.fill", title: "Bug Fixes", subtitle: "Small bug fixes and minor improvements")
                 
                 Spacer()
                 

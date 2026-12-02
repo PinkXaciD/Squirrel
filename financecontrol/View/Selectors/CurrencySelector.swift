@@ -65,9 +65,16 @@ struct CurrencySelector: View {
 }
 
 struct OtherCurrencySelector: View {
-    @Environment(\.dismiss) private var dismiss
-    @Binding var selectedCurrency: String
-    @State private var search: String = ""
+    @Environment(\.dismiss)
+    private var dismiss
+    
+    @AppStorage(UDKey.color.rawValue)
+    private var tint: TintColor = .orange
+    
+    @Binding
+    var selectedCurrency: String
+    @State
+    private var search: String = ""
     
     let currencyCodes = Dictionary(grouping: Currency.getAll()) {
         ($0.name ?? $0.code).prefix(1).capitalized
@@ -127,7 +134,7 @@ struct OtherCurrencySelector: View {
                 
                 Image(systemName: "checkmark")
                     .font(.body.bold())
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(tint.getColor())
                     .opacity(selectedCurrency == currency.code ? 1 : 0)
             }
             .background {

@@ -11,6 +11,9 @@ struct AddReturnView: View {
     @Environment(\.dismiss)
     private var dismiss
     
+    @AppStorage(UDKey.color.rawValue)
+    private var tint: TintColor = .orange
+    
     var spending: SpendingEntity
     
     @StateObject
@@ -36,6 +39,12 @@ struct AddReturnView: View {
                 leadingToolbar
                 
                 trailingToolbar
+            }
+            .toolbar { // Top padding for the iPhone Duo
+                ToolbarItem(placement: .title) {
+                    Rectangle()
+                        .opacity(0)
+                }
             }
             .addKeyboardToolbar(showToolbar: focusedField != nil && UIDevice.current.isIPhone) {
                 clearFocus()
@@ -66,7 +75,7 @@ struct AddReturnView: View {
                 .font(.body)
         }
         .textCase(nil)
-        .foregroundColor(.accentColor)
+        .foregroundColor(tint.getColor())
         .frame(maxWidth: .infinity)
         .listRowInsets(.init(top: 10, leading: 0, bottom: 40, trailing: 0))
     }

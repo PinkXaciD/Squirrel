@@ -16,6 +16,9 @@ struct CategorySelector: View {
     @Environment(\.colorSchemeContrast)
     private var colorSchemeContrast
     
+    @EnvironmentObject
+    private var cdm: CoreDataModel
+    
     @Binding
     var selectedCategory: CategoryEntity?
     
@@ -111,12 +114,14 @@ struct CategorySelector: View {
                         unusedColors: unusedColors,
                         oklch: OKLCH(lightness: colorScheme.colorLightness, chroma: CategoryColorValues.chroma)
                     )
+                    .environmentObject(cdm)
                 } label: {
                     EmptyView()
                 }
                 
                 NavigationLink(isActive: $showOther) {
                     OtherCategorySelector(selectedCategory: $selectedCategory, categories: categories, usedColors: usedColors, unusedColors: unusedColors, colorScheme: colorScheme)
+                        .environmentObject(cdm)
                 } label: {
                     EmptyView()
                 }
@@ -194,6 +199,7 @@ fileprivate struct OtherCategorySelector: View {
                     unusedColors: unusedColors,
                     oklch: OKLCH(lightness: colorScheme.colorLightness, chroma: CategoryColorValues.chroma)
                 )
+                .environmentObject(cdm)
             } label: {
                 Text("Add new")
             }

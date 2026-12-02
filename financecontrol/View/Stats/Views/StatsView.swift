@@ -116,42 +116,44 @@ struct StatsView: View {
     }
     
     private var compactStatsView: some View {
-        ZStack {
-            Color(uiColor: .systemGroupedBackground)
-                .ignoresSafeArea(.all)
-            
-            ScrollViewReader { scroll in
-                ScrollView (.vertical) {
-                    LazyVStack {
-                        if !isSearching, searchModel.input.isEmpty {
-                            VStack {
-                                PieChartView(size: size, showMinimizeButton: true, spendingsCount: listVM.spendingsCount)
+        GeometryReader { geometry in
+            ZStack {
+                Color(uiColor: .systemGroupedBackground)
+                    .ignoresSafeArea(.all)
+                
+                ScrollViewReader { scroll in
+                    ScrollView (.vertical) {
+                        LazyVStack {
+                            if !isSearching, searchModel.input.isEmpty {
+                                VStack {
+                                    PieChartView(size: size, showMinimizeButton: true, spendingsCount: listVM.spendingsCount)
+                                }
+                                .id(0)
+                            } else if fvm.applyFilters {
+                                getSearchNotificationRow("Searching Filtered Results", systemImage: "line.3.horizontal.decrease")
+                            } else if pcvm.selection != 0 {
+                                getSearchNotificationRow("Searching For \(dateText)", systemImage: "calendar")
                             }
-                            .id(0)
-                        } else if fvm.applyFilters {
-                            getSearchNotificationRow("Searching Filtered Results", systemImage: "line.3.horizontal.decrease")
-                        } else if pcvm.selection != 0 {
-                            getSearchNotificationRow("Searching For \(dateText)", systemImage: "calendar")
+                            
+                            StatsListView(viewWidth: geometry.size.width)
+                                .id(1)
                         }
-                        
-                        StatsListView()
-                            .id(1)
-                    }
-                    .padding()
-                    .sheet(isPresented: $showFilters) {
-                        filters
-                    }
-                    .navigationTitle("Stats")
-                    .onChange(of: scrollToTop) { value in
-                        guard value == 1 else {
-                            return
+                        .padding()
+                        .sheet(isPresented: $showFilters) {
+                            filters
                         }
-                        
-                        withAnimation {
-                            scroll.scrollTo((isSearching || !searchModel.input.isEmpty) ? 1 : 0, anchor: .top)
+                        .navigationTitle("Stats")
+                        .onChange(of: scrollToTop) { value in
+                            guard value == 1 else {
+                                return
+                            }
+                            
+                            withAnimation {
+                                scroll.scrollTo((isSearching || !searchModel.input.isEmpty) ? 1 : 0, anchor: .top)
+                            }
+                            
+                            self.scrollToTop = nil
                         }
-                        
-                        self.scrollToTop = nil
                     }
                 }
             }
@@ -255,30 +257,32 @@ struct StatsView: View {
     }
     
     private var list: some View {
-        ZStack {
-            Color(uiColor: .systemGroupedBackground)
-                .ignoresSafeArea(.all)
-            
-            ScrollViewReader { scroll in
-                ScrollView (.vertical) {
-                    LazyVStack {
-                        StatsListView()
-                            .id(0)
-                    }
-                    .padding(.horizontal)
-                    .onChange(of: scrollToTop) { value in
-                        guard value == 1 else {
-                            return
+        GeometryReader { geometry in
+            ZStack {
+                Color(uiColor: .systemGroupedBackground)
+                    .ignoresSafeArea(.all)
+                
+                ScrollViewReader { scroll in
+                    ScrollView (.vertical) {
+                        LazyVStack {
+                            StatsListView(viewWidth: geometry.size.width)
+                                .id(0)
                         }
-                        
-                        withAnimation {
-                            scroll.scrollTo(0, anchor: .top)
+                        .padding(.horizontal)
+                        .onChange(of: scrollToTop) { value in
+                            guard value == 1 else {
+                                return
+                            }
+                            
+                            withAnimation {
+                                scroll.scrollTo(0, anchor: .top)
+                            }
+                            
+                            self.scrollToTop = nil
                         }
-                        
-                        self.scrollToTop = nil
                     }
+                    .searchable(text: $searchModel.input, placement: .automatic, prompt: "Search by place or comment")
                 }
-                .searchable(text: $searchModel.input, placement: .automatic, prompt: "Search by place or comment")
             }
         }
     }

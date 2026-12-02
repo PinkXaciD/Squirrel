@@ -549,18 +549,18 @@ struct MonthPicker: View {
     }
     
     var body: some View {
-        Menu {
-            Picker("Select month", selection: $selection){
-                ForEach(getMonths(), id: \.self) { month in
-                    Text((DateComponents(calendar: .current, month: month).date ?? Date()).formatted(.dateTime.month(.wide)))
-                        .tag(month)
+        HStack {
+            Spacer()
+            
+            Menu {
+                Picker("Select month", selection: $selection){
+                    ForEach(getMonths(), id: \.self) { month in
+                        Text((DateComponents(calendar: .current, month: month).date ?? Date()).formatted(.dateTime.month(.wide)))
+                            .tag(month)
+                    }
                 }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            HStack {
-                Spacer()
-                
+                .pickerStyle(.inline)
+            } label: {
                 Text((DateComponents(calendar: .current, month: self.selection).date ?? Date()).formatted(.dateTime.month(.wide)))
                     .foregroundColor(.primary)
                     .padding(.horizontal, 10)
@@ -570,6 +570,8 @@ struct MonthPicker: View {
                             .foregroundColor(.secondary.opacity(0.15))
                     }
             }
+            .contentShape(.hoverEffect, .capsule)
+            .hoverEffect()
         }
         .onChange(of: year) { newValue in
             if newValue == calendar.component(.year, from: Date()), selection > calendar.component(.month, from: Date()) {
@@ -633,21 +635,21 @@ struct YearPicker: View {
     }
     
     var body: some View {
-        Menu {
-            Picker("Select year", selection: $selection) {
-                ForEach(getYears(), id: \.self) { year in
-                    Text((DateComponents(calendar: calendar, year: year).date ?? Date()).formatted(.dateTime.year()))
-                        .tag(year)
-                        .disabled(true)
-                }
+        HStack {
+            if addSpacer {
+                Spacer()
             }
-            .pickerStyle(.inline)
-        } label: {
-            HStack {
-                if addSpacer {
-                    Spacer()
+            
+            Menu {
+                Picker("Select year", selection: $selection) {
+                    ForEach(getYears(), id: \.self) { year in
+                        Text((DateComponents(calendar: calendar, year: year).date ?? Date()).formatted(.dateTime.year()))
+                            .tag(year)
+                            .disabled(true)
+                    }
                 }
-                
+                .pickerStyle(.inline)
+            } label: {
                 Text((DateComponents(calendar: calendar, year: self.selection).date ?? Date()).formatted(.dateTime.year()))
                     .foregroundColor(.primary)
                     .padding(.horizontal, 10)
@@ -657,6 +659,8 @@ struct YearPicker: View {
                             .foregroundColor(.secondary.opacity(0.15))
                     }
             }
+            .contentShape(.hoverEffect, .capsule)
+            .hoverEffect()
         }
     }
     

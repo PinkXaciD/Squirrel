@@ -364,7 +364,13 @@ struct ExportCSVView: View {
     
     private func deleteTempFile() {
         do {
+            guard shareURL.absoluteString != "https://apple.com" else {
+                dismiss()
+                return
+            }
+            
             try FileManager.default.removeItem(at: shareURL)
+            
             dismiss()
         } catch {
             ErrorType(error: error).publish()

@@ -9,11 +9,18 @@ import SwiftUI
 
 struct EditReturnView: View {
     @Environment(\.dismiss) private var dismiss
+    
+    @AppStorage(UDKey.color.rawValue)
+    private var tint: TintColor = .orange
+    
     @EnvironmentObject
     private var cdm: CoreDataModel
     
+    @StateObject
+    private var vm: EditReturnViewModel
+    
     var spending: SpendingEntity
-    @StateObject private var vm: EditReturnViewModel
+    
     @State
     private var showConfirmationDialog: Bool = false
     
@@ -21,7 +28,8 @@ struct EditReturnView: View {
         case amount, name
     }
     
-    @FocusState private var focusedField: Field?
+    @FocusState
+    private var focusedField: Field?
     
     var body: some View {
         NavigationView {
@@ -33,11 +41,15 @@ struct EditReturnView: View {
                 deleteButton
             }
             .toolbar {
-//                keyboardToolbar
-                
                 leadingToolbar
                 
                 trailingToolbar
+            }
+            .toolbar { // Top padding for the iPhone Duo
+                ToolbarItem(placement: .title) {
+                    Rectangle()
+                        .opacity(0)
+                }
             }
             .addKeyboardToolbar(showToolbar: focusedField != nil && UIDevice.current.isIPhone) {
                 clearFocus()
@@ -69,7 +81,7 @@ struct EditReturnView: View {
                 .font(.body)
         }
         .textCase(nil)
-        .foregroundColor(.accentColor)
+        .foregroundColor(tint.getColor())
         .frame(maxWidth: .infinity)
         .listRowInsets(.init(top: 10, leading: 0, bottom: 40, trailing: 0))
     }
